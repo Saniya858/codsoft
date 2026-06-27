@@ -1,0 +1,96 @@
+from tkinter import *
+from tkinter import messagebox
+
+# Main window
+root = Tk()
+root.title("To-Do List")
+root.geometry("450x500")
+root.configure(bg="lightblue")
+
+task_list = []
+
+# Add task
+def add_task():
+    task = entry.get().strip()
+
+    if task:
+        task_list.append(task)
+        listbox.insert(END, task)
+        entry.delete(0, END)
+    else:
+        messagebox.showwarning("Input Error", "Please enter a task.")
+
+# Delete task
+def delete_task():
+    try:
+        index = listbox.curselection()[0]
+        listbox.delete(index)
+        task_list.pop(index)
+    except IndexError:
+        messagebox.showwarning("Selection Error", "Select a task first.")
+
+# Update selected task
+def update_task():
+    try:
+        index = listbox.curselection()[0]
+        updated_task = entry.get().strip()
+
+        if updated_task:
+            task_list[index] = updated_task
+            listbox.delete(index)
+            listbox.insert(index, updated_task)
+            entry.delete(0, END)
+        else:
+            messagebox.showwarning("Input Error", "Enter the updated task.")
+
+    except IndexError:
+        messagebox.showwarning("Selection Error", "Select a task to update.")
+
+# Mark task as completed
+def complete_task():
+    try:
+        index = listbox.curselection()[0]
+
+        if not task_list[index].startswith("✔ "):
+            task_list[index] = "✔ " + task_list[index]
+            listbox.delete(index)
+            listbox.insert(index, task_list[index])
+
+    except IndexError:
+        messagebox.showwarning("Selection Error", "Select a task first.")
+
+# Title
+title = Label(
+    root,
+    text="To-Do List Application",
+    font=("Arial", 18, "bold"),
+    bg="lightblue",
+    fg="darkblue"
+)
+title.pack(pady=15)
+
+# Task entry
+entry = Entry(root, width=35, font=("Arial", 13))
+entry.pack(pady=10)
+
+# Buttons
+button_frame = Frame(root, bg="lightblue")
+button_frame.pack()
+
+Button(button_frame, text="Add Task", width=10, bg="green", fg="white",
+       command=add_task).grid(row=0, column=0, padx=5)
+
+Button(button_frame, text="Update", width=10, bg="orange", fg="white",
+       command=update_task).grid(row=0, column=1, padx=5)
+
+Button(button_frame, text="Delete", width=10, bg="red", fg="white",
+       command=delete_task).grid(row=0, column=2, padx=5)
+
+Button(root, text="Mark Completed", width=20, bg="blue", fg="white",
+       command=complete_task).pack(pady=10)
+
+# Listbox
+listbox = Listbox(root, width=40, height=15, font=("Arial", 12))
+listbox.pack(pady=10)
+
+root.mainloop()
